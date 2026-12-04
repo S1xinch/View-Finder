@@ -142,3 +142,19 @@ describe('getViewpoints road-distance scoring', () => {
     expect(results[0].distanceToRoadMeters).toBeLessThan(500)
   })
 })
+
+describe('getViewpoints', () => {
+  it('returns an empty list, not an error, for an area with nothing in it', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse({ elements: [] }))
+    const orchestrator = createCoolSpotOrchestrator({ fetchImpl, cache: new MemoryCacheStore() })
+
+    await expect(orchestrator.getViewpoints(bbox)).resolves.toEqual([])
+  })
+
+  it('still rejects when the viewpoint query itself fails and nothing else was found', async () => {
+    const fetchImpl = vi.fn().mockRejectedValue(new Error('offline'))
+    const orchestrator = createCoolSpotOrchestrator({ fetchImpl, cache: new MemoryCacheStore() })
+
+    await expect(orchestrator.getViewpoints(bbox)).rejects.toThrow()
+  })
+})

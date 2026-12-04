@@ -376,10 +376,12 @@ export function createCoolSpotOrchestrator(deps: CoolSpotOrchestratorDeps): Cool
     // Critical path: OSM viewpoints first. Roads & land-use are deferred to
     // background - they load in parallel but don't block the response.
     let osmViewpoints: Viewpoint[] = []
+    let osmFailed = false
     try {
       osmViewpoints = await getOsmViewpoints(bbox, request.signal, onProgress)
     } catch (error) {
       if (isAbortError(error)) throw error
+      osmFailed = true
       console.warn('[coolSpotOrchestrator] OSM viewpoints failed:', error)
     }
 
@@ -406,8 +408,9 @@ export function createCoolSpotOrchestrator(deps: CoolSpotOrchestratorDeps): Cool
 
     const merged = mergeCandidates(osmViewpoints, computedPeaks)
 
-    if (merged.length === 0 && !osmViewpoints.length) {
-      throw new Error('No viewpoints found and elevation query failed')
+    // An area with genuinely nothing in it is an empty result, not an error.
+    if (merged.length === 0 && osmFailed) {
+      throw new Error('Could not load viewpoints and no computed peaks were found')
     }
 
     // Land-use, NSW tenure, and roads are all awaited together before

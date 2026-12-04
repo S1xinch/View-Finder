@@ -36,8 +36,9 @@ export function createMainWindow(): BrowserWindow {
   })
 
   // Open external links (e.g. an OSM "view on osm.org" link) in the OS browser.
+  // Web links only: openExternal on file:// or a custom scheme can launch local programs.
   window.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url)
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url)
     return { action: 'deny' }
   })
 

@@ -62,6 +62,6 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
-          prerelease: true
+          prerelease: false
           files: dist/**/*
           generate_release_notes: true

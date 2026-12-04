@@ -5,6 +5,7 @@ import { useViewFinderStore, useWithAccessReports } from '../state/store'
 import { CATEGORY_LABEL, formatCoordinates } from './categoryStyle'
 import { CATEGORY_COLORS } from '../themes'
 import { buildMapsAppLinks } from '../utils/mapLinks'
+import { escapeHtml } from '../utils/html'
 import { describeSunset, fetchConditions, formatClock, type Conditions } from '../utils/conditions'
 import type { Viewpoint, ViewpointCategory } from '@shared/ipcContract'
 
@@ -196,7 +197,7 @@ function buildPopupHtml(vp: Viewpoint, saved: boolean): string {
     vp.category === 'computed_peak'
       ? '<div class="vf-popup__note">Estimated from elevation data, not confirmed on OpenStreetMap.</div>'
       : ''
-  return `<div class="vf-popup__title">${vp.name ?? CATEGORY_LABEL[vp.category]}</div><div class="vf-popup__category">${dropped ? formatCoordinates(vp) : CATEGORY_LABEL[vp.category]}</div>${elevationLine}${estimateNote}${accessHtml(vp)}<div class="${CONDITIONS_CLASS}" aria-live="polite">Checking conditions…</div><div class="vf-popup__actions"><button type="button" class="${DIRECTIONS_BUTTON_CLASS}">Directions</button>${openInHtml(vp)}<button type="button" class="${SAVE_BUTTON_CLASS}" aria-pressed="${saved}">${saveLabel(saved)}</button>${dropped ? `<button type="button" class="${REMOVE_BUTTON_CLASS}">Remove</button>` : ''}</div>`
+  return `<div class="vf-popup__title">${vp.name ? escapeHtml(vp.name) : CATEGORY_LABEL[vp.category]}</div><div class="vf-popup__category">${dropped ? formatCoordinates(vp) : CATEGORY_LABEL[vp.category]}</div>${elevationLine}${estimateNote}${accessHtml(vp)}<div class="${CONDITIONS_CLASS}" aria-live="polite">Checking conditions…</div><div class="vf-popup__actions"><button type="button" class="${DIRECTIONS_BUTTON_CLASS}">Directions</button>${openInHtml(vp)}<button type="button" class="${SAVE_BUTTON_CLASS}" aria-pressed="${saved}">${saveLabel(saved)}</button>${dropped ? `<button type="button" class="${REMOVE_BUTTON_CLASS}">Remove</button>` : ''}</div>`
 }
 
 export function ViewpointLayer(): null {

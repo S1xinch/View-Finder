@@ -1,4 +1,4 @@
-import { join, normalize } from 'node:path'
+import { join, normalize, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { net, protocol } from 'electron'
 
@@ -47,7 +47,7 @@ export function registerAppProtocolHandler(rendererDir: string): void {
     // constructs an app:// URL from untrusted input, but a resource
     // request handler serving arbitrary files from disk should never trust
     // the request path without checking it stays inside its own root.
-    if (!filePath.startsWith(root)) {
+    if (!filePath.startsWith(root + sep)) {
       return new Response('Forbidden', { status: 403 })
     }
 

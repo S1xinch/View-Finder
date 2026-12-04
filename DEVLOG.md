@@ -91,6 +91,12 @@ before the request pattern stabilized:
    were included in counts/markers. Fixed by filtering merged tile
    results through `isPointInBBox` before returning.
 
+- **Website's computed peaks never ran.** OpenTopoData's public API
+  sends no CORS headers, so every browser blocked the elevation request
+  and the computed-peaks fallback only ever worked in the desktop app.
+  Switched to Open-Meteo, which is keyless, CORS-enabled, and takes the
+  same 100 points per request.
+
 ## Filtering & scoring correctness
 
 - **Exclusion filtering was a permanent no-op (real-world impact).** A
@@ -244,6 +250,29 @@ introduced the touch-action stuck-state bug.)
   sheet was already showing. Fixed by measuring the sheet's real rendered
   height directly instead of re-deriving an estimate.
 
+**The blank-space swipe, finally.** After the fixes above, swipe-to-close
+still failed when started from blank space in a long results list, but
+worked from a button or a short list. Several theory-only fixes
+(`preventDefault` earlier, rebased measurements) didn't hold, because
+synthetic pointer events can't reproduce native gesture arbitration. A
+temporary on-screen event log on a real device showed the cause: the
+browser fired `pointercancel` immediately, claiming the touch as its own
+native scroll before our JS saw it. Buttons get a tap-vs-scroll grace
+period from the browser; plain content doesn't. Fixed by not using native
+touch scrolling at all: `.sidebar__scroll` has a permanent (static, never
+toggled) `touch-action: none`, and JS drives `scrollTop` from a fixed
+pointerdown baseline. Any pull past the top becomes close-drag distance,
+so there is one calculation instead of two mechanisms racing. Follow-ups
+this caused or exposed:
+- Sliders and filter chips need `touch-action: manipulation` overrides,
+  or the scroll container's `none` swallows their own touches. Form
+  controls are also excluded from the scroll/close drag entirely.
+- Driving scroll manually dropped native inertia, so the list stopped
+  dead on release. Added iOS-like momentum; a new touch stops the glide,
+  and the tap that stops it doesn't also activate the row underneath.
+- The sheet footer sat outside both the scroll area and the drag-zone
+  check, so a swipe starting there was ignored by both mechanisms.
+
 ## Turn-by-turn navigation
 
 - **Progress tracking got stuck.** An early version of step-progress
@@ -261,6 +290,23 @@ introduced the touch-action stuck-state bug.)
   could still fire immediately after, and since `flyTo` doesn't touch
   bearing, it re-asserted whatever heading was still active — fighting
   the reset animation depending on write order.
+
+- **Destination snapped to a road across the valley.** OSRM snaps a
+  destination to the nearest road in its car network, which for a
+  cliff-edge lookout is often a road on the far side of a valley.
+  Directions now score a ring of candidate approach points by drive time
+  plus walking time in one `/table` request and route to the best one.
+- **Chosen alternative route only half applied.** Picking an alternative
+  changed the step list but not the map line or navigation progress,
+  because the choice lived in component state. Moved it into the store so
+  all three follow it.
+- **Remaining time assumed 15 km/h.** The turn card now scales OSRM's
+  own duration by the distance left.
+- **Repeat directions request showed a blank panel.** Requesting
+  directions to the same spot again now refetches.
+- **Wake lock lost after backgrounding.** The screen wake lock is
+  released when the page is hidden and is now re-acquired when it becomes
+  visible again.
 
 ## Visual design system
 
@@ -314,9 +360,22 @@ introduced the touch-action stuck-state bug.)
   one viewport unit iOS still reports correctly in this situation, scoped
   to standalone display mode only.
 
+- **Oversized settings gear on iOS Safari.** Safari doesn't size a
+  `<details>` to its summary's `aspect-ratio` width, so a
+  `height: 100%` + `aspect-ratio` gear rendered oversized and overflowed
+  the sheet. Fixed by giving the field and the gear one explicit 44px
+  height.
+- **Camera framing ignored the sheet.** Fly-to and fit-bounds aimed at
+  the whole map, so on phones tapped spots and route overviews landed
+  behind the open sheet. Camera moves now pad for the area the sheet or
+  sidebar covers.
+- **Dark-to-light theme switch kept dark map paint.** Switching back
+  from a dark theme didn't restore the base map's paint properties; it
+  now does.
+
 ## Current state
 
-All items above are resolved as of the most recent commit on `main`. The
+All items above are resolved as of v1.1.0 (December 2026). The
 validation gate (lint, unit tests, site build, full desktop build) passes
 cleanly. No open/known bugs at the time of writing — check recent commit
 history for anything since.

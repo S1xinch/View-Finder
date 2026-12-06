@@ -8,7 +8,8 @@ import { buildLandUseQuery, parseExcludedLandAreas } from '../osm/landUseQueries
 import type { ExcludedLandArea } from '../osm/landUseQueries'
 import type { Viewpoint } from '../osm/types'
 import { queryElevations } from '../elevation/elevationClient'
-import { buildSampleGrid, findLocalMaxima } from '../elevation/prominence'
+import { buildSampleGrid, findLocalMaxima, GRID_SIZE } from '../elevation/prominence'
+import { pickZoomForBBox, sampleElevationsFromTiles, type TerrainTileLoader } from '../elevation/terrainTiles'
 import type { PeakCandidate } from '../elevation/types'
 import { mergeCandidates } from '../scoring/candidateBuilder'
 import { markExcludedLand, markExcludedTenure, tenureCacheKey } from '../scoring/landUseFilter'
@@ -44,6 +45,12 @@ function isAbortError(error: unknown): boolean {
 export interface CoolSpotOrchestratorDeps {
   fetchImpl: FetchLike
   cache: CacheStore
+  // Optional on-device elevation. When given, computed peaks are found by
+  // reading terrain tiles on the device instead of calling Open-Meteo, and
+  // the sample grid can be much denser (elevationGridSize, per side).
+  // Open-Meteo stays the fallback if the tiles fail.
+  terrainTileLoader?: TerrainTileLoader
+  elevationGridSize?: number
 }
 
 // Reported as the OSM viewpoint tiles for the current request settle, one
@@ -83,7 +90,8 @@ export interface CoolSpotOrchestrator {
 // an in-memory-only cache) can share this exact logic instead of
 // duplicating it.
 export function createCoolSpotOrchestrator(deps: CoolSpotOrchestratorDeps): CoolSpotOrchestrator {
-  const { fetchImpl, cache } = deps
+  const { fetchImpl, cache, terrainTileLoader } = deps
+  const tileGridSize = terrainTileLoader ? Math.max(GRID_SIZE, Math.round(deps.elevationGridSize ?? GRID_SIZE)) : GRID_SIZE
 
   // Only the most recently requested viewport's viewpoints are ever
   // actually wanted (the renderer already discards stale results
@@ -225,11 +233,33 @@ export function createCoolSpotOrchestrator(deps: CoolSpotOrchestratorDeps): Cool
   // Failures here are non-fatal: elevation is a nice-to-have on top of
   // OSM viewpoints, not a dependency they should be blocked by.
   async function getComputedPeaks(bbox: BBox, signal: AbortSignal): Promise<PeakCandidate[]> {
-    const key = bboxKey('computedPeaks', bbox)
+    // Different sources and grid sizes give different peaks, so each gets
+    // its own cache entry. The plain Open-Meteo key is unchanged so
+    // existing cached results keep working.
+    const key = terrainTileLoader ? bboxKey(`computedPeaks:tiles${tileGridSize}`, bbox) : bboxKey('computedPeaks', bbox)
     const cached = await cache.get<PeakCandidate[]>(key)
     if (cached) {
       console.log(`[coolSpotOrchestrator] computed peaks: cache hit (${cached.length})`)
       return cached
+    }
+
+    if (terrainTileLoader) {
+      try {
+        const zoom = pickZoomForBBox(bbox)
+        console.log(`[coolSpotOrchestrator] sampling ${tileGridSize}x${tileGridSize} grid from terrain tiles (z${zoom}) on device...`)
+        const grid = buildSampleGrid(bbox, tileGridSize)
+        const samples = await sampleElevationsFromTiles(grid, { zoom, loadTile: terrainTileLoader, signal })
+        if (samples.some((s) => s.elevationMeters !== null)) {
+          const peaks = findLocalMaxima(samples, tileGridSize)
+          console.log(`[coolSpotOrchestrator] terrain tiles: ${samples.length} sample(s), ${peaks.length} local maxima`)
+          await cache.set(key, peaks, ELEVATION_CACHE_TTL_MS)
+          return peaks
+        }
+        console.warn('[coolSpotOrchestrator] terrain tiles returned no data, falling back to Open-Meteo')
+      } catch (error) {
+        if (isAbortError(error)) throw error
+        console.warn('[coolSpotOrchestrator] terrain tiles failed, falling back to Open-Meteo:', error)
+      }
     }
 
     try {
@@ -238,7 +268,9 @@ export function createCoolSpotOrchestrator(deps: CoolSpotOrchestratorDeps): Cool
       const samples = await queryElevations(grid, { fetchImpl, signal })
       const peaks = findLocalMaxima(samples)
       console.log(`[coolSpotOrchestrator] elevation grid: ${samples.length} sample(s), ${peaks.length} local maxima`)
-      await cache.set(key, peaks, ELEVATION_CACHE_TTL_MS)
+      // Saved under the Open-Meteo key, so a later tile success can still
+      // replace it with the denser result.
+      await cache.set(bboxKey('computedPeaks', bbox), peaks, ELEVATION_CACHE_TTL_MS)
       return peaks
     } catch (error) {
       if (isAbortError(error)) throw error

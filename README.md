@@ -91,5 +91,11 @@ its code (see `.github/workflows/deploy-site.yml`).
   renders `src/renderer/`'s UI as-is.
 - `src/shared/` — types shared across all of the above.
 
+On the website, the pipeline runs in a Web Worker (`src/site/pipeline.worker.ts`)
+so the map stays smooth on phones. Computed high points come from terrain tiles
+decoded on the device (`core/elevation/terrainTiles.ts`), with Open-Meteo as the
+fallback. A one-off CPU benchmark (`src/site/deviceCapability.ts`) picks a denser
+sample grid on faster phones.
+
 See the phased build plan tracked in this repo's commit history for what's
 implemented so far vs. planned.

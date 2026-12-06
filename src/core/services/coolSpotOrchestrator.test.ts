@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createCoolSpotOrchestrator } from './coolSpotOrchestrator'
 import { MemoryCacheStore } from '../cache/MemoryCacheStore'
 import type { BBox } from '../geo/types'
+import { lngLatToTileFraction } from '../elevation/terrainTiles'
 
 function jsonResponse(body: unknown): Response {
   return new Response(JSON.stringify(body), { status: 200 })
@@ -156,5 +157,58 @@ describe('getViewpoints', () => {
     const orchestrator = createCoolSpotOrchestrator({ fetchImpl, cache: new MemoryCacheStore() })
 
     await expect(orchestrator.getViewpoints(bbox)).rejects.toThrow()
+  })
+})
+
+describe('getViewpoints computed peaks from on-device terrain tiles', () => {
+  // A single cone-shaped hill centred on the bbox, so exactly one grid
+  // sample is the local maximum whatever zoom the tiles are read at.
+  function coneTile(z: number, tx: number, ty: number): { width: number; height: number; data: Uint8ClampedArray } {
+    const size = 256
+    const centre = lngLatToTileFraction((bbox.west + bbox.east) / 2, (bbox.south + bbox.north) / 2, z)
+    const data = new Uint8ClampedArray(size * size * 4)
+    for (let py = 0; py < size; py++) {
+      for (let px = 0; px < size; px++) {
+        const d = Math.hypot(tx * size + px - centre.x * size, ty * size + py - centre.y * size)
+        const m = Math.round(Math.max(100, 900 - d * 3))
+        data.set([Math.floor((m + 32768) / 256), (m + 32768) % 256, 0, 255], (py * size + px) * 4)
+      }
+    }
+    return { width: size, height: size, data }
+  }
+
+  function fetchByUrl(): ReturnType<typeof vi.fn> {
+    return vi.fn().mockImplementation(async (url: string) => {
+      if (url.includes('open-meteo')) {
+        const count = new URL(url).searchParams.get('latitude')!.split(',').length
+        return jsonResponse({ elevation: Array.from({ length: count }, (_, i) => (i === 55 ? 800 : 100)) })
+      }
+      return jsonResponse({ elements: [] })
+    })
+  }
+
+  it('finds peaks from tiles without calling Open-Meteo', async () => {
+    const fetchImpl = fetchByUrl()
+    const terrainTileLoader = vi.fn(async (z: number, x: number, y: number) => coneTile(z, x, y))
+    const orchestrator = createCoolSpotOrchestrator({ fetchImpl, cache: new MemoryCacheStore(), terrainTileLoader, elevationGridSize: 24 })
+
+    const result = await orchestrator.getViewpoints(bbox)
+
+    expect(terrainTileLoader).toHaveBeenCalled()
+    expect(fetchImpl.mock.calls.some(([url]) => String(url).includes('open-meteo'))).toBe(false)
+    expect(result.some((vp) => vp.category === 'computed_peak')).toBe(true)
+  })
+
+  it('falls back to Open-Meteo when every tile fails', async () => {
+    const fetchImpl = fetchByUrl()
+    const terrainTileLoader = vi.fn(async () => {
+      throw new Error('tile 404')
+    })
+    const orchestrator = createCoolSpotOrchestrator({ fetchImpl, cache: new MemoryCacheStore(), terrainTileLoader })
+
+    const result = await orchestrator.getViewpoints(bbox)
+
+    expect(fetchImpl.mock.calls.some(([url]) => String(url).includes('open-meteo'))).toBe(true)
+    expect(result.some((vp) => vp.category === 'computed_peak')).toBe(true)
   })
 })

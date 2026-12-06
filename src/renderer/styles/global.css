@@ -1029,6 +1029,72 @@ input[type='range'] {
   white-space: nowrap;
 }
 
+/* Logo + wordmark. The tagline only shows where there is room for it
+   (desktop and landscape); on a phone the collapsed sheet should stay as
+   short as possible, so the header is hidden there entirely. */
+.sidebar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sidebar__wordmark {
+  font-family: var(--vf-display-font);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--vf-text-primary);
+  white-space: nowrap;
+}
+
+.sidebar__tagline {
+  font-size: 12px;
+  color: var(--vf-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar__header:not(.sidebar__header--directions) {
+  padding: 14px 16px 8px;
+  gap: 12px;
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .sidebar__header:not(.sidebar__header--directions) {
+    display: none;
+  }
+}
+
+/* Small uppercase group labels inside the filter block. */
+.sidebar__section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--vf-text-tertiary);
+}
+
+/* Right-hand elevation column in a spot row (SpotRow.tsx). */
+.sidebar__row-elev {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-family: var(--vf-number-font);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--vf-text-primary);
+  white-space: nowrap;
+}
+
+.sidebar__row-elev-unit {
+  margin-left: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vf-text-secondary);
+}
+
 /* Global "jump to a place" search (SearchBar.tsx) - distinct from the
    "Search this area" button further down, which re-queries the current
    viewport instead of moving the map. Positioned relatively so its result

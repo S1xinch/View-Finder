@@ -51,9 +51,24 @@ export function SpotRow({ spot }: { spot: Viewpoint }): React.JSX.Element {
           <span className="sidebar__row-detail">
             {isDroppedPin
               ? formatCoordinates(spot)
-              : `${spot.elevationMeters != null ? `${Math.round(spot.elevationMeters)} m` : 'elevation unknown'} · ${formatDistance(spot.distanceToRoadMeters)}${spot.restricted ? ` · ${RESTRICTED_LABEL[spot.restricted]}` : ''}`}
+              : `${formatDistance(spot.distanceToRoadMeters)}${spot.restricted ? ` · ${RESTRICTED_LABEL[spot.restricted]}` : ''}`}
           </span>
         </span>
+        {/* Elevation is the number people scan a list of lookouts by, so it
+            gets its own right-aligned column instead of being buried in the
+            detail line. */}
+        {!isDroppedPin && (
+          <span className="sidebar__row-elev" aria-label={spot.elevationMeters != null ? `${Math.round(spot.elevationMeters)} metres` : 'Elevation unknown'}>
+            {spot.elevationMeters != null ? (
+              <>
+                {Math.round(spot.elevationMeters).toLocaleString('en-AU')}
+                <span className="sidebar__row-elev-unit">m</span>
+              </>
+            ) : (
+              '-'
+            )}
+          </span>
+        )}
       </button>
       <button
         type="button"

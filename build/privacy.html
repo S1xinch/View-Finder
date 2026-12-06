@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="./icon-source.svg" type="image/svg+xml" />
+    <title>Privacy policy | View Finder</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #faf8f3; --ink: #1b211e; --muted: #59615b; --rule: #e3dfd5; --accent: #c24a12; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #171b19; --ink: #eceee8; --muted: #a5aca6; --rule: #2a312e; --accent: #f0793c; } }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; }
+      main { max-width: 680px; margin: 0 auto; padding: 48px 24px 64px; }
+      a { color: var(--accent); }
+      .back { font-size: 14px; }
+      h1 { font-size: 28px; line-height: 1.2; margin: 24px 0 4px; }
+      h2 { font-size: 18px; margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid var(--rule); }
+      .updated { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
+      li { margin: 4px 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back" href="./">Back to View Finder</a>
+      <h1>Privacy policy</h1>
+      <p class="updated">Last updated 6 December 2026</p>
+      <p>View Finder has no accounts, no ads and no analytics. The developer runs no server that receives your data. This page explains what the app keeps on your device and what it sends to the free map services it relies on.</p>
+
+      <h2>Stored on your device</h2>
+      <ul>
+        <li>Saved spots, spots you marked as having no access, and your chosen style, kept in your browser's local storage (or the desktop app's equivalent).</li>
+        <li>Map tiles and search results you saved for offline use, kept in your browser's storage (IndexedDB) or the desktop app's cache folder.</li>
+      </ul>
+      <p>This data never leaves your device. Clearing site data in your browser, or uninstalling the desktop app, removes it.</p>
+
+      <h2>Your location</h2>
+      <p>If you allow it, your device's location is used to show where you are and to centre the map. It is only sent anywhere when you ask for driving directions, and then only as the start point of the route request described below.</p>
+
+      <h2>Services the app talks to</h2>
+      <p>To draw the map and find spots, the app sends requests straight from your device to these services. Each one sees your IP address and the area or query in the request, under its own privacy policy.</p>
+      <ul>
+        <li><a href="https://openfreemap.org">OpenFreeMap</a>: map tiles for the area on screen.</li>
+        <li>Esri World Imagery: satellite tiles, only when satellite view is on.</li>
+        <li><a href="https://overpass-api.de">Overpass API</a> (OpenStreetMap data): viewpoints, peaks, roads and gates in the area on screen.</li>
+        <li>Terrain tiles from the AWS Open Data registry (Terrarium elevation tiles): elevation for the area on screen, decoded on your device.</li>
+        <li><a href="https://open-meteo.com">Open-Meteo</a>: weather for a spot you open, and elevation when terrain tiles are unavailable.</li>
+        <li><a href="https://nominatim.openstreetmap.org">Nominatim</a>: the text you type into place search.</li>
+        <li><a href="https://project-osrm.org">OSRM</a>: the start and end points of a route when you ask for directions.</li>
+        <li>NSW Government Land Tenure service: points in New South Wales, to check for private land.</li>
+      </ul>
+      <p>If you choose "Open in" another maps app, the destination is handed to that app.</p>
+
+      <h2>Hosting</h2>
+      <p>The website is hosted on GitHub Pages, which may log visits as described in GitHub's privacy statement.</p>
+
+      <h2>Contact</h2>
+      <p>Questions about this policy can be raised as an issue on the <a href="https://github.com/S1xinch/View-Finder/issues">GitHub repository</a>.</p>
+    </main>
+  </body>
+</html>

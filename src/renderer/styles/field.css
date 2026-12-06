@@ -1,0 +1,439 @@
+/* ============================================================================
+   FIELD - the default theme (renderer/themes.ts).
+
+   A field-notebook look for a tool used outdoors: solid paper-coloured
+   panels instead of frosted glass (glass loses contrast in sunlight and
+   over busy satellite imagery), hairline rules, small corner radii, one
+   survey-marker orange for actions, and monospaced figures for every
+   number a driver compares (elevation, distance, time).
+
+   Everything here is scoped to :root[data-theme='field'] (specificity
+   0,2,0 or more), so it beats both the :root defaults and their
+   prefers-color-scheme overrides in global.css, and the other three themes
+   are untouched. Loaded after global.css (see App.tsx).
+   ============================================================================ */
+
+:root[data-theme='field'] {
+  --vf-font: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --vf-display-font: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --vf-number-font: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, monospace;
+
+  /* Darkened from a brighter survey orange so white text on it passes
+     WCAG AA (about 5:1). */
+  --vf-primary-accent: #c24a12;
+  --vf-accent-text: #ffffff;
+  --vf-secondary-accent: #2f6b5a;
+  --vf-warning-accent: #b7791f;
+  --vf-danger-accent: #b42318;
+  --vf-ink: #1b211e;
+  --vf-ink-text: #faf8f3;
+
+  --vf-material-fg: #faf8f3;
+  --vf-material-glass: #faf8f3;
+  --vf-fill: #efece4;
+  --vf-field-bg: #ffffff;
+  --vf-field-border: #d8d3c7;
+  --vf-chip-border: #d8d3c7;
+  --vf-badge-radius: 6px;
+  --vf-popover-bg: #ffffff;
+
+  --vf-text-primary: #1b211e;
+  --vf-text-secondary: #59615b;
+  --vf-text-tertiary: #858b84;
+
+  --vf-divider: #e3dfd5;
+  --vf-border-light: #ece8df;
+  --vf-hover-bg: rgba(27, 33, 30, 0.05);
+  --vf-pressed-bg: rgba(27, 33, 30, 0.09);
+
+  --vf-blur-standard: none;
+  --vf-blur-light: none;
+
+  --vf-shadow-sm: 0 1px 2px rgba(27, 33, 30, 0.08);
+  --vf-shadow-md: 0 1px 2px rgba(27, 33, 30, 0.06), 0 6px 18px rgba(27, 33, 30, 0.1);
+  --vf-shadow-lg: 0 2px 4px rgba(27, 33, 30, 0.08), 0 12px 32px rgba(27, 33, 30, 0.14);
+
+  --vf-radius-sm: 6px;
+  --vf-radius-md: 8px;
+  --vf-radius-lg: 10px;
+  --vf-radius-xl: 12px;
+
+  --vf-logo-bg: #1b211e;
+  --vf-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='%23faf8f3' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='field'] {
+    --vf-primary-accent: #f0793c;
+    --vf-accent-text: #1b0e06;
+    --vf-secondary-accent: #6fbfa5;
+    --vf-danger-accent: #f2685c;
+    --vf-ink: #eceee8;
+    --vf-ink-text: #151917;
+
+    --vf-material-fg: #171b19;
+    --vf-material-glass: #171b19;
+    --vf-fill: #232927;
+    --vf-field-bg: #1e2321;
+    --vf-field-border: #343c38;
+    --vf-chip-border: #343c38;
+    --vf-popover-bg: #1e2321;
+
+    --vf-text-primary: #eceee8;
+    --vf-text-secondary: #a5aca6;
+    --vf-text-tertiary: #737a74;
+
+    --vf-divider: #2a312e;
+    --vf-border-light: #232927;
+    --vf-hover-bg: rgba(236, 238, 232, 0.06);
+    --vf-pressed-bg: rgba(236, 238, 232, 0.1);
+
+    --vf-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --vf-shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.45);
+    --vf-shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.4), 0 14px 36px rgba(0, 0, 0, 0.55);
+
+    --vf-logo-bg: #f0793c;
+    --vf-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='%23151917' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  :root[data-theme='field'] body {
+    background: #111412;
+  }
+}
+
+:root[data-theme='field'] body {
+  background: #ede9df;
+}
+
+/* --- Panel --------------------------------------------------------------- */
+
+:root[data-theme='field'] .sidebar__footer {
+  font-size: 11px;
+}
+
+/* --- Search row ---------------------------------------------------------- */
+
+:root[data-theme='field'] .search-bar {
+  padding: 4px 16px 12px;
+}
+
+:root[data-theme='field'] .search-bar__field {
+  border-radius: var(--vf-radius-sm);
+  transition: border-color var(--vf-dur-quick) var(--vf-ease-out);
+}
+
+:root[data-theme='field'] .search-bar__field:focus-within {
+  border-color: var(--vf-text-primary);
+}
+
+:root[data-theme='field'] .settings__toggle {
+  border-radius: var(--vf-radius-sm);
+}
+
+/* --- Filters ------------------------------------------------------------- */
+
+:root[data-theme='field'] .sidebar__filters {
+  gap: 12px;
+  padding: 14px 16px 16px;
+  background: var(--vf-fill);
+  border-color: var(--vf-divider);
+}
+
+:root[data-theme='field'] .sidebar__filter {
+  font-size: 13px;
+  gap: 6px;
+}
+
+:root[data-theme='field'] .sidebar__filter-value {
+  font-family: var(--vf-number-font);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Flat track with a square-shouldered thumb, drawn in ink rather than the
+   accent so the only orange on screen is something you can act on. */
+:root[data-theme='field'] .sidebar__filter input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+:root[data-theme='field'] .sidebar__filter input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--vf-field-border);
+}
+
+:root[data-theme='field'] .sidebar__filter input[type='range']::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--vf-field-border);
+}
+
+:root[data-theme='field'] .sidebar__filter input[type='range']::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--vf-ink);
+}
+
+:root[data-theme='field'] .sidebar__filter input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 6px;
+  border: 2px solid var(--vf-ink);
+  background: var(--vf-field-bg);
+  box-shadow: var(--vf-shadow-sm);
+}
+
+:root[data-theme='field'] .sidebar__filter input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 6px;
+  border: 2px solid var(--vf-ink);
+  background: var(--vf-field-bg);
+  box-shadow: var(--vf-shadow-sm);
+}
+
+:root[data-theme='field'] .sidebar__filter input[type='range']:focus-visible {
+  outline: 2px solid var(--vf-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Layer toggles: an even three-column row of square-cornered buttons with a
+   tick box, rather than a wrapping row of pills. */
+:root[data-theme='field'] .sidebar__chip-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+:root[data-theme='field'] .sidebar__checkbox {
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-height: 60px;
+  padding: 8px 6px;
+  text-align: center;
+  border-radius: var(--vf-radius-sm);
+  border: 1px solid var(--vf-chip-border);
+  background: var(--vf-field-bg);
+  color: var(--vf-text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+:root[data-theme='field'] .sidebar__checkbox::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1.5px solid var(--vf-text-tertiary);
+  background: transparent center / 10px 10px no-repeat;
+}
+
+:root[data-theme='field'] .sidebar__checkbox:has(input:checked) {
+  background: var(--vf-field-bg);
+  border-color: var(--vf-ink);
+  color: var(--vf-text-primary);
+}
+
+:root[data-theme='field'] .sidebar__checkbox:has(input:checked)::before {
+  border-color: var(--vf-ink);
+  background-color: var(--vf-ink);
+  background-image: var(--vf-tick);
+}
+
+:root[data-theme='field'] .sidebar__checkbox:hover {
+  border-color: var(--vf-text-tertiary);
+}
+
+/* Secondary actions under the filters. */
+:root[data-theme='field'] :is(.sidebar__search-button, .offline-save > button) {
+  min-height: 36px;
+  border-radius: var(--vf-radius-sm);
+  border: 1px solid var(--vf-field-border);
+  background: var(--vf-field-bg);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* --- Results ------------------------------------------------------------- */
+
+:root[data-theme='field'] .sidebar__count {
+  padding: 8px 6px 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+:root[data-theme='field'] .sidebar__count-meta {
+  font-size: 12px;
+}
+
+/* Rows separated by hairlines, like a printed table, rather than floating
+   tiles. */
+:root[data-theme='field'] .sidebar__rows {
+  gap: 0;
+}
+
+:root[data-theme='field'] .sidebar__row {
+  border-radius: 0;
+  border-bottom: 1px solid var(--vf-border-light);
+}
+
+:root[data-theme='field'] .sidebar__row:last-child {
+  border-bottom: none;
+}
+
+:root[data-theme='field'] .sidebar__row-main {
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 6px;
+  border-radius: 0;
+}
+
+:root[data-theme='field'] .sidebar__badge {
+  width: 28px;
+  height: 28px;
+}
+
+:root[data-theme='field'] .sidebar__row-name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+:root[data-theme='field'] .sidebar__row-detail {
+  font-size: 12px;
+}
+
+:root[data-theme='field'] .sidebar__row-elev {
+  font-size: 14px;
+}
+
+:root[data-theme='field'] :is(.sidebar__row-directions, .sidebar__row-save) {
+  border-radius: var(--vf-radius-sm);
+}
+
+:root[data-theme='field'] :is(.sidebar__row-directions, .sidebar__row-save) {
+  width: 30px;
+  height: 30px;
+  opacity: 1;
+}
+
+/* Directions is outlined in ink until the row is hovered or focused, so a
+   list of ten rows is not ten orange buttons. */
+:root[data-theme='field'] .sidebar__row-directions {
+  margin-right: 2px;
+  background: transparent;
+  color: var(--vf-text-primary);
+  border: 1px solid var(--vf-field-border);
+}
+
+:root[data-theme='field'] .sidebar__row:hover .sidebar__row-directions,
+:root[data-theme='field'] .sidebar__row-directions:focus-visible {
+  background: var(--vf-accent);
+  border-color: var(--vf-accent);
+  color: var(--vf-accent-text);
+}
+
+:root[data-theme='field'] .sidebar__row-save:not(.sidebar__row-save--saved) {
+  color: var(--vf-text-tertiary);
+}
+
+/* --- Directions ---------------------------------------------------------- */
+
+:root[data-theme='field'] :is(.sidebar__start-nav, .sidebar__open-in-maps) {
+  border-radius: var(--vf-radius-sm);
+}
+
+:root[data-theme='field'] .sidebar__start-nav {
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+:root[data-theme='field'] .sidebar__turn-card {
+  border-radius: var(--vf-radius-md);
+  background: var(--vf-ink);
+  color: var(--vf-ink-text);
+}
+
+:root[data-theme='field'] :is(.sidebar__turn-card-distance, .sidebar__directions-summary) {
+  font-family: var(--vf-number-font);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme='field'] .sidebar__cancel-route {
+  border-radius: var(--vf-radius-sm);
+  background: var(--vf-fill);
+  color: var(--vf-text-primary);
+}
+
+/* Start is the one primary action here; handing off to another maps app
+   is secondary, so it is outlined rather than a second orange slab. */
+:root[data-theme='field'] .sidebar__open-in-maps {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vf-field-bg);
+  color: var(--vf-text-primary);
+  border: 1px solid var(--vf-field-border);
+}
+
+:root[data-theme='field'] .sidebar__open-in-maps:hover {
+  filter: none;
+  border-color: var(--vf-text-tertiary);
+}
+
+/* --- Map controls -------------------------------------------------------- */
+
+:root[data-theme='field'] .maplibregl-ctrl-group,
+:root[data-theme='field'] .maplibregl-ctrl-group:has(> button:only-child) {
+  border-radius: var(--vf-radius-sm);
+}
+
+:root[data-theme='field'] .sidebar-reopen {
+  border-radius: var(--vf-radius-sm);
+}
+
+/* --- Pin popup ----------------------------------------------------------- */
+
+:root[data-theme='field'] .maplibregl-popup.vf-popup .maplibregl-popup-content {
+  border-radius: var(--vf-radius-md);
+  padding: 12px 14px;
+}
+
+:root[data-theme='field'] .vf-popup__title {
+  font-size: 14px;
+}
+
+:root[data-theme='field'] .vf-popup__elevation {
+  font-family: var(--vf-number-font);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme='field'] :is(.vf-popup__directions, .vf-popup__open-in-maps, .vf-popup__save, .vf-popup__remove) {
+  min-height: 32px;
+  border-radius: var(--vf-radius-sm);
+}
+
+/* Secondary popup actions in ink, not orange: one orange button per card. */
+:root[data-theme='field'] :is(.vf-popup__open-in-maps, .vf-popup__save) {
+  color: var(--vf-text-primary);
+  border-color: var(--vf-field-border);
+}

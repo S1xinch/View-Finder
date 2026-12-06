@@ -14,6 +14,7 @@ import { useOfflineDrive } from './hooks/useOfflineDrive'
 import { useViewFinderStore } from './state/store'
 import { applyThemeToDocument } from './themes'
 import './styles/global.css'
+import './styles/field.css'
 
 export function App(): React.JSX.Element {
   const map = useViewFinderStore((s) => s.map)

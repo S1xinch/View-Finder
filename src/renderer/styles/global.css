@@ -16,8 +16,8 @@
   --vf-material-base: transparent;
   /* iOS "regular material": translucent enough for the map to show
      through the heavy blur below, like Apple Maps' own sheet. */
-  --vf-material-fg: rgba(255, 255, 255, 0.66);
-  --vf-material-glass: rgba(255, 255, 255, 0.56);
+  --vf-material-fg: rgba(255, 255, 255, 0.58);
+  --vf-material-glass: rgba(255, 255, 255, 0.42);
   /* iOS tertiary system fill - search field, chips, round buttons. */
   --vf-fill: rgba(118, 118, 128, 0.12);
   --vf-field-bg: var(--vf-fill);
@@ -45,8 +45,10 @@
   --vf-disabled-alpha: 0.5;
 
   /* Glass/Blur */
-  --vf-blur-standard: blur(30px) saturate(190%);
-  --vf-blur-light: blur(16px) saturate(160%);
+  /* Light enough that roads and coastlines still read through the panel,
+     like Apple Maps' own sheet, rather than just a colour tint. */
+  --vf-blur-standard: blur(4px) saturate(150%);
+  --vf-blur-light: blur(3px) saturate(140%);
 
   /* Shadow system — Apple's layered floating effects */
   --vf-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
@@ -101,8 +103,8 @@
     --vf-primary-accent: #0a84ff;
 
     /* Materials */
-    --vf-material-fg: rgba(30, 30, 32, 0.68);
-    --vf-material-glass: rgba(30, 30, 32, 0.58);
+    --vf-material-fg: rgba(30, 30, 32, 0.62);
+    --vf-material-glass: rgba(30, 30, 32, 0.48);
     --vf-fill: rgba(118, 118, 128, 0.24);
     --vf-popover-bg: rgba(44, 44, 46, 0.95);
 

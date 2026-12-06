@@ -40,6 +40,7 @@ export function SidebarFilters(): React.JSX.Element {
 
   return (
     <div className="sidebar__filters">
+      <div className="sidebar__section-label">Filters</div>
       <label className="sidebar__filter">
         <span className="sidebar__filter-label">
           Min elevation <span className="sidebar__filter-value">{filters.minElevationMeters} m</span>
@@ -66,6 +67,7 @@ export function SidebarFilters(): React.JSX.Element {
           onChange={(e) => setMaxDistanceToRoadMeters(Number(e.target.value))}
         />
       </label>
+      <div className="sidebar__section-label">Show on map</div>
       <div className="sidebar__chip-row">
         <label className="sidebar__checkbox">
           <input type="checkbox" checked={showOsmViewpoints} onChange={toggleShowOsmViewpoints} />

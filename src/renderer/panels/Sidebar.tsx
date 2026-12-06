@@ -8,6 +8,7 @@ import { SidebarFilters } from './SidebarFilters'
 import { SidebarResults } from './SidebarResults'
 import { useSheetDrag } from './useSheetDrag'
 import { ChevronRightIcon, CloseIcon } from '../icons'
+import { Logo } from '../Logo'
 
 // Single unified left panel - the app's one persistent floating card,
 // replacing what used to be a separate brand card, spot list, and status
@@ -115,7 +116,12 @@ export function Sidebar(): React.JSX.Element {
           </button>
         </header>
       ) : (
-        <header className="sidebar__header" title="View Finder — scenic high ground, reachable by car" aria-label="View Finder">
+        <header className="sidebar__header" title="View Finder: scenic high ground, reachable by car">
+          <span className="sidebar__brand">
+            <Logo />
+            <span className="sidebar__wordmark">View Finder</span>
+          </span>
+          <span className="sidebar__tagline">High ground you can drive to</span>
         </header>
       )}
 
@@ -166,6 +172,14 @@ export function Sidebar(): React.JSX.Element {
         <span aria-hidden="true">·</span>
         <a href="https://github.com/S1xinch/View-Finder#troubleshooting" target="_blank" rel="noopener noreferrer">
           Troubleshooting
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href="https://s1xinch.github.io/View-Finder/privacy.html" target="_blank" rel="noopener noreferrer">
+          Privacy
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href="https://s1xinch.github.io/View-Finder/terms.html" target="_blank" rel="noopener noreferrer">
+          Terms
         </a>
       </footer>
       </aside>

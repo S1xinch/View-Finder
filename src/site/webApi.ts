@@ -4,6 +4,9 @@ import { TieredCacheStore } from '@core/cache/TieredCacheStore'
 import { routeToSpot } from '@core/routing/osrmClient'
 import { searchPlaces } from '@core/geocoding/nominatimClient'
 import { IndexedDbCacheStore } from './IndexedDbCacheStore'
+import { createPipelineClient } from './pipelineClient'
+import { canDecodeTerrainTiles, loadTerrainTile } from './terrainTileLoader'
+import { GRID_SIZE_FOR_TIER, readStoredTier } from './deviceCapability'
 import type { AppInfo, LatLng, ViewFinderApi } from '@shared/ipcContract'
 
 // Browser build of the same ViewFinderApi the Electron preload script
@@ -15,10 +18,19 @@ import type { AppInfo, LatLng, ViewFinderApi } from '@shared/ipcContract'
 // build's equivalent of the desktop app's DiskCacheStore, so a repeat
 // visit to an already-cached area is an instant local read here too,
 // not just within a single page session.
-const orchestrator = createCoolSpotOrchestrator({
-  fetchImpl: (input, init) => fetch(input, init),
-  cache: new TieredCacheStore(new MemoryCacheStore(), new IndexedDbCacheStore())
-})
+//
+// Normally the pipeline runs in a Web Worker (pipeline.worker.ts) with
+// on-device terrain-tile elevation, so the page stays responsive. If a
+// worker can't start, it runs in the page as before, still using terrain
+// tiles where the browser can decode them.
+const pipeline =
+  createPipelineClient() ??
+  createCoolSpotOrchestrator({
+    fetchImpl: (input, init) => fetch(input, init),
+    cache: new TieredCacheStore(new MemoryCacheStore(), new IndexedDbCacheStore()),
+    terrainTileLoader: canDecodeTerrainTiles() ? loadTerrainTile : undefined,
+    elevationGridSize: GRID_SIZE_FOR_TIER[readStoredTier() ?? 'standard']
+  })
 
 // Only the most recently requested route is ever wanted - same
 // supersession behavior as main/services/routeService.ts.
@@ -33,9 +45,9 @@ export const webApi: ViewFinderApi = {
     version: __APP_VERSION__,
     platform: 'web'
   }),
-  getViewpoints: orchestrator.getViewpoints,
-  getExcludedLand: orchestrator.getExcludedLand,
-  getGates: orchestrator.getGates,
+  getViewpoints: pipeline.getViewpoints,
+  getExcludedLand: pipeline.getExcludedLand,
+  getGates: pipeline.getGates,
   getRoute: async (from: LatLng, to: LatLng) => {
     currentRouteRequest?.abort()
     const request = new AbortController()

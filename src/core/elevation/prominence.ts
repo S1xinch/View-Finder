@@ -40,8 +40,19 @@ function percentile(values: number[], p: number): number {
 }
 
 // samples must be in the same row-major order buildSampleGrid produced
-// them in (gridSize x gridSize).
-export function findLocalMaxima(samples: ElevationSample[], gridSize = GRID_SIZE): PeakCandidate[] {
+// them in (gridSize x gridSize). The neighbourhood a point must beat
+// scales with the grid, so a denser on-device grid still compares each
+// point against roughly the same ground area as the original 10x10 grid
+// (one cell either side) instead of surfacing every small bump.
+export function neighborRadiusFor(gridSize: number): number {
+  return Math.max(1, Math.round(gridSize / GRID_SIZE))
+}
+
+export function findLocalMaxima(
+  samples: ElevationSample[],
+  gridSize = GRID_SIZE,
+  radius = neighborRadiusFor(gridSize)
+): PeakCandidate[] {
   const at = (row: number, col: number): ElevationSample | undefined => samples[row * gridSize + col]
 
   const validElevations = samples
@@ -58,8 +69,8 @@ export function findLocalMaxima(samples: ElevationSample[], gridSize = GRID_SIZE
       if (center.elevationMeters < threshold) continue
 
       let isMax = true
-      for (let dr = -1; dr <= 1 && isMax; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
+      for (let dr = -radius; dr <= radius && isMax; dr++) {
+        for (let dc = -radius; dc <= radius; dc++) {
           if (dr === 0 && dc === 0) continue
           const neighbor = at(row + dr, col + dc)
           if (!neighbor || neighbor.elevationMeters === null) continue

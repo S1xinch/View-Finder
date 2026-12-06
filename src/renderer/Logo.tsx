@@ -10,7 +10,7 @@ export function Logo(): React.JSX.Element {
           <stop offset="1" stopColor="#2657c9" />
         </linearGradient>
       </defs>
-      <rect x="0" y="0" width="100" height="100" rx="22" fill="url(#vf-logo-bg)" />
+      <rect x="0" y="0" width="100" height="100" rx="22" style={{ fill: 'var(--vf-logo-bg, url(#vf-logo-bg))' }} />
       <g fill="none" stroke="#ffffff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
         <path d="M20,34 L20,20 L34,20" />
         <path d="M66,20 L80,20 L80,34" />

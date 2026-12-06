@@ -71,3 +71,21 @@ describe('findLocalMaxima', () => {
     expect(maxima).toEqual([{ lat: 3, lng: 2, elevationMeters: 999 }])
   })
 })
+
+describe('findLocalMaxima on denser grids', () => {
+  it('scales the neighbourhood with grid size so small bumps near a bigger peak are dropped', () => {
+    const size = 20
+    const samples: ElevationSample[] = []
+    for (let row = 0; row < size; row++) {
+      for (let col = 0; col < size; col++) {
+        let e = 100
+        if (row === 10 && col === 10) e = 500 // real peak
+        if (row === 10 && col === 12) e = 400 // bump two cells away
+        samples.push({ lat: row, lng: col, elevationMeters: e })
+      }
+    }
+    // radius 1 would keep both; the default for a 20x20 grid is 2
+    expect(findLocalMaxima(samples, size, 1)).toHaveLength(2)
+    expect(findLocalMaxima(samples, size)).toEqual([{ lat: 10, lng: 10, elevationMeters: 500 }])
+  })
+})

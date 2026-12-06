@@ -1,9 +1,9 @@
 /* ============================================================================
    FIELD - the default theme (renderer/themes.ts).
 
-   A field-notebook look for a tool used outdoors: solid paper-coloured
-   panels instead of frosted glass (glass loses contrast in sunlight and
-   over busy satellite imagery), hairline rules, small corner radii, one
+   A field-notebook look for a tool used outdoors: paper-coloured panels
+   with only a light frost (heavy glass loses contrast in sunlight and over
+   busy satellite imagery), hairline rules, small corner radii, one
    survey-marker orange for actions, and monospaced figures for every
    number a driver compares (elevation, distance, time).
 
@@ -28,9 +28,11 @@
   --vf-ink: #1b211e;
   --vf-ink-text: #faf8f3;
 
-  --vf-material-fg: #faf8f3;
-  --vf-material-glass: #faf8f3;
-  --vf-fill: #efece4;
+  /* Mostly solid so text holds up in sunlight, with a light frost so the
+     map still reads faintly behind the panel. */
+  --vf-material-fg: rgba(250, 248, 243, 0.72);
+  --vf-material-glass: rgba(250, 248, 243, 0.72);
+  --vf-fill: rgba(225, 220, 207, 0.45);
   --vf-field-bg: #ffffff;
   --vf-field-border: #d8d3c7;
   --vf-chip-border: #d8d3c7;
@@ -46,8 +48,8 @@
   --vf-hover-bg: rgba(27, 33, 30, 0.05);
   --vf-pressed-bg: rgba(27, 33, 30, 0.09);
 
-  --vf-blur-standard: none;
-  --vf-blur-light: none;
+  --vf-blur-standard: blur(5px) saturate(130%);
+  --vf-blur-light: blur(3px) saturate(120%);
 
   --vf-shadow-sm: 0 1px 2px rgba(27, 33, 30, 0.08);
   --vf-shadow-md: 0 1px 2px rgba(27, 33, 30, 0.06), 0 6px 18px rgba(27, 33, 30, 0.1);
@@ -71,9 +73,9 @@
     --vf-ink: #eceee8;
     --vf-ink-text: #151917;
 
-    --vf-material-fg: #171b19;
-    --vf-material-glass: #171b19;
-    --vf-fill: #232927;
+    --vf-material-fg: rgba(23, 27, 25, 0.76);
+    --vf-material-glass: rgba(23, 27, 25, 0.76);
+    --vf-fill: rgba(44, 51, 48, 0.5);
     --vf-field-bg: #1e2321;
     --vf-field-border: #343c38;
     --vf-chip-border: #343c38;

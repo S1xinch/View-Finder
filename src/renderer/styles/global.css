@@ -734,12 +734,12 @@ input[type='range'] {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--vf-material-fg);
+  background: var(--vf-card-bg);
   border: 1px solid var(--vf-divider);
   border-radius: var(--vf-radius-xl);
   box-shadow: var(--vf-shadow-lg);
-  backdrop-filter: var(--vf-blur-standard);
-  -webkit-backdrop-filter: var(--vf-blur-standard);
+  backdrop-filter: var(--vf-blur);
+  -webkit-backdrop-filter: var(--vf-blur);
   /* Drives the snap-to-rest after a drag release on phone portrait. The
      sheet-ease/-dur variables are set inline by Sidebar's drag after a
      flick (bounce); otherwise the critically damped default applies. */
@@ -2071,6 +2071,22 @@ input[type='range'] {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Reduce Transparency / Increase Contrast: solid panels, no blur, in every
+   theme. :root x3 outranks the :root[data-theme] overrides. Safari has no
+   prefers-reduced-transparency (webkit.org/b/175497), so on an iPhone only
+   Increase Contrast reaches this. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root:root:root {
+    --vf-blur: none;
+  }
+
+  @supports (color: rgb(from red r g b)) {
+    :root:root:root {
+      --vf-card-bg: rgb(from var(--vf-material-fg) r g b / 1);
+    }
   }
 }
 

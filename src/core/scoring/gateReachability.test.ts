@@ -37,4 +37,15 @@ describe('buildGatedCheck', () => {
     const driveway: RoadSegment = { coordinates: [[0.005, 0.001], [0.005, 0.003]], nodeIds: [7, 8], private: true }
     expect(buildGatedCheck([publicRoad, driveway], [], bbox)({ lat: 0.003, lng: 0.0051 })).toBe(false)
   })
+
+  // Without full path compression this took ~13 s (quadratic union-find).
+  it('handles a long connected network quickly', () => {
+    const chain: RoadSegment[] = Array.from({ length: 50_000 }, (_, i) => ({
+      coordinates: [[i * 1e-6, 0], [(i + 1) * 1e-6, 0]],
+      nodeIds: [i, i + 1]
+    }))
+    const start = performance.now()
+    expect(buildGatedCheck(chain, [], bbox)({ lat: 0.001, lng: 0.01 })).toBe(false)
+    expect(performance.now() - start).toBeLessThan(1000)
+  })
 })

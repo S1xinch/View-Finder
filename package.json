@@ -16,7 +16,8 @@
     "build:win": "npm run build && electron-builder --win",
     "build:mac": "npm run build && electron-builder --mac",
     "dev:site": "vite --config vite.site.config.ts",
-    "build:site": "tsc --noEmit -p tsconfig.site.json && vite build --config vite.site.config.ts"
+    "build:site": "tsc --noEmit -p tsconfig.site.json && vite build --config vite.site.config.ts",
+    "build:tauri": "tauri build"
   },
   "dependencies": {
     "@turf/turf": "^7.2.0",
@@ -27,6 +28,7 @@
     "zustand": "^5.0.8"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
     "@types/react": "^18.3.24",
     "@types/react-dom": "^18.3.7",
     "@typescript-eslint/eslint-plugin": "^8.46.2",

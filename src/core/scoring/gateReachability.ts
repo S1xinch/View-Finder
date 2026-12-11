@@ -26,7 +26,14 @@ export function buildGatedCheck(
   const find = (id: number): number => {
     let root = id
     while (parent.has(root) && parent.get(root) !== root) root = parent.get(root)!
-    parent.set(id, root)
+    // Point every node on the walked path at the root, not just the first:
+    // otherwise a long connected road network builds O(n) chains and the
+    // union pass goes quadratic (13 s for 5,000 roads in a benchmark).
+    for (let node = id; node !== root; ) {
+      const next = parent.get(node)!
+      parent.set(node, root)
+      node = next
+    }
     return root
   }
 

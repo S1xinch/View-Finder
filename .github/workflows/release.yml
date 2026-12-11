@@ -1,9 +1,9 @@
 name: Release
 
-# Builds installers on real Windows/Mac runners (electron-builder's .dmg
-# target needs actual macOS, which this repo's dev sandbox can't provide)
-# and publishes them as a GitHub Release. Triggered by pushing a `v*` tag,
-# or manually via workflow_dispatch for a re-run without a new tag.
+# Builds the Tauri installers (src-tauri/ wraps the website build) on real
+# Windows/Mac runners (a .dmg needs actual macOS) and publishes them as a
+# GitHub Release. Triggered by pushing a `v*` tag, or manually via
+# workflow_dispatch for a re-run without a new tag.
 
 on:
   push:
@@ -21,25 +21,27 @@ jobs:
       matrix:
         include:
           - os: windows-latest
-            build_script: build:win
-            artifact_glob: release/*.exe
+            bundle: nsis
             artifact_name: windows-installer
           - os: macos-latest
-            build_script: build:mac
-            artifact_glob: release/*.dmg
+            bundle: dmg
             artifact_name: mac-installer
     runs-on: ${{ matrix.os }}
+    env:
+      # The Tauri build never launches Electron, so skip its binary download.
+      ELECTRON_SKIP_BINARY_DOWNLOAD: 1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
       - run: npm ci
-      - run: npm run ${{ matrix.build_script }}
+      - run: npx tauri build --bundles ${{ matrix.bundle }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact_name }}
-          path: ${{ matrix.artifact_glob }}
+          path: src-tauri/target/release/bundle/${{ matrix.bundle }}/*.${{ matrix.bundle == 'nsis' && 'exe' || 'dmg' }}
           if-no-files-found: error
 
   release:

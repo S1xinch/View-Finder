@@ -9,6 +9,8 @@ export interface ShotInfo {
   bearingDeg: number
   distanceMeters: number
   visibleFraction: number
+  // Pixel rows on the visible part of the subject with the saved camera.
+  subjectPixels: number
 }
 
 export interface Viewpoint {

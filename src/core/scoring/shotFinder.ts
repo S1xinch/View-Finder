@@ -25,24 +25,33 @@ const IDEAL_FILL = 0.4
 // Closer than this and the subject overflows the frame.
 const MAX_FILL = 0.9
 // Fewest pixel rows on the subject for a usable crop.
-const MIN_SUBJECT_ROWS = 300
+export const MIN_SUBJECT_ROWS = 300
 // shortcut: road lookups and Overpass bboxes get slow past this radius;
 // raise it if long-lens landform shots keep running into the cap.
 export const MAX_SHOT_DISTANCE_M = 5000
 const MIN_SHOT_DISTANCE_M = 120
 
-// Landscape frame: the subject's height runs along the short side.
-export function shotDistanceRange(subjectHeightM: number, camera: ShotCamera): { min: number; ideal: number; max: number } {
+// Pixel rows the subject's height covers in a landscape frame at this
+// distance (the height runs along the sensor's short side).
+export function subjectRows(subjectHeightM: number, distanceM: number, camera: ShotCamera): number {
   const span = camera.sensorHeightMm / camera.focalLengthMm // 2 tan(vfov/2)
   const rows = Math.sqrt((camera.megapixels * 1e6 * camera.sensorHeightMm) / camera.sensorWidthMm)
+  return (subjectHeightM / (distanceM * span)) * rows
+}
+
+// min > max means this camera can't get a usable shot of the subject from
+// the distances searched (too small or too far to resolve).
+export function shotDistanceRange(subjectHeightM: number, camera: ShotCamera): { min: number; ideal: number; max: number } {
+  const span = camera.sensorHeightMm / camera.focalLengthMm
   const clamp = (d: number): number => Math.min(MAX_SHOT_DISTANCE_M, Math.max(MIN_SHOT_DISTANCE_M, d))
-  const ideal = subjectHeightM / (IDEAL_FILL * span)
-  // More megapixels let you stand further back and crop in.
-  const croppable = (subjectHeightM * rows) / (MIN_SUBJECT_ROWS * span)
+  // Furthest spot that still puts MIN_SUBJECT_ROWS on the subject: more
+  // megapixels or a longer lens let you stand further back and crop in.
+  // Not raised to the closest distance: below it the range comes out empty.
+  const max = Math.min(MAX_SHOT_DISTANCE_M, subjectRows(subjectHeightM, 1, camera) / MIN_SUBJECT_ROWS)
   return {
     min: clamp(subjectHeightM / (MAX_FILL * span)),
-    ideal: clamp(ideal),
-    max: clamp(Math.max(ideal * 1.5, croppable))
+    ideal: Math.min(clamp(subjectHeightM / (IDEAL_FILL * span)), max),
+    max
   }
 }
 

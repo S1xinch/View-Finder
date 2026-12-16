@@ -235,7 +235,16 @@ describe('findShots', () => {
       expect(s.category).toBe('shot')
       expect(s.shot?.visibleFraction).toBeGreaterThan(0.95)
       expect(s.elevationMeters).toBe(100)
+      expect(s.shot?.subjectPixels).toBeGreaterThanOrEqual(300)
     }
+  })
+
+  it('returns no spots when the camera cannot resolve the subject', async () => {
+    const fetchImpl = vi.fn().mockImplementation(async () => jsonResponse({ elements: [] }))
+    const orchestrator = createCoolSpotOrchestrator({ fetchImpl, cache: new MemoryCacheStore(), terrainTileLoader: flatTile })
+    const phoneWide = { sensorWidthMm: 9.8, sensorHeightMm: 7.3, focalLengthMm: 4, megapixels: 12 }
+
+    expect(await orchestrator.findShots({ ...tower, heightMeters: 5 }, phoneWide)).toEqual([])
   })
 
   it('refuses without on-device terrain', async () => {

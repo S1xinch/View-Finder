@@ -24,6 +24,8 @@ import {
   offsetPoint,
   scoreShot,
   shotDistanceRange,
+  subjectRows,
+  MIN_SUBJECT_ROWS,
   visibleFraction,
   type ShotCamera,
   type ShotSubject
@@ -535,6 +537,7 @@ export function createCoolSpotOrchestrator(deps: CoolSpotOrchestratorDeps): Cool
     currentRequest = request
 
     const range = shotDistanceRange(subject.heightMeters, camera)
+    if (range.min > range.max) return []
     const ringCount = 6
     const candidates: { lat: number; lng: number; distance: number; bearing: number }[] = []
     for (let r = 0; r < ringCount; r++) {
@@ -577,6 +580,9 @@ export function createCoolSpotOrchestrator(deps: CoolSpotOrchestratorDeps): Cool
       const eye = ground + EYE_HEIGHT_M
       const visible = visibleFraction(eye, between as number[], c.distance, base, base + subject.heightMeters)
       if (visible < 0.5) return
+      // Detail on the part of the subject actually in view, not the whole.
+      const pixels = subjectRows(subject.heightMeters * visible, c.distance, camera)
+      if (pixels < MIN_SUBJECT_ROWS) return
       const toRoad = distanceToNearestRoadMeters(c, roads)
       if (!isReachableByRoad(toRoad)) return
       const angle = (Math.atan2(base + subject.heightMeters / 2 - eye, c.distance) * 180) / Math.PI
@@ -596,7 +602,8 @@ export function createCoolSpotOrchestrator(deps: CoolSpotOrchestratorDeps): Cool
           subjectLng: subject.lng,
           bearingDeg: bearingDeg(c, subject),
           distanceMeters: Math.round(c.distance),
-          visibleFraction: visible
+          visibleFraction: visible,
+          subjectPixels: Math.round(pixels)
         }
       })
     })

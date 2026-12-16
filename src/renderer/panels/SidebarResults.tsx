@@ -192,7 +192,7 @@ export function SidebarResults(): React.JSX.Element {
           <div className="sidebar__rows">
             {open.length === 0 && (
               <div className="sidebar__empty">
-                No spot near a road has a clear view of {shotTarget.name} within 5 km. A wider lens or another landmark may work.
+                No spot near a road has a clear view of {shotTarget.name} with enough detail for your camera. A longer lens or another landmark may work.
               </div>
             )}
             {open.map((vp) => (

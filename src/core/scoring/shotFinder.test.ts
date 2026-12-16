@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bearingDeg, offsetPoint, scoreShot, shotDistanceRange, visibleFraction } from './shotFinder'
+import { bearingDeg, MIN_SUBJECT_ROWS, offsetPoint, scoreShot, shotDistanceRange, subjectRows, visibleFraction } from './shotFinder'
 
 const fullFrame50 = { sensorWidthMm: 36, sensorHeightMm: 24, focalLengthMm: 50, megapixels: 24 }
 
@@ -15,6 +15,21 @@ describe('shotDistanceRange', () => {
     const low = shotDistanceRange(100, { ...fullFrame50, megapixels: 12 })
     const high = shotDistanceRange(100, { ...fullFrame50, megapixels: 60 })
     expect(high.max).toBeGreaterThan(low.max)
+  })
+
+  it('never searches past the distance where the subject drops below the minimum detail', () => {
+    // 12 MP full frame at 50 mm: 2828 rows, so a 20 m monument has 300 rows at ~393 m.
+    const camera = { ...fullFrame50, megapixels: 12 }
+    const r = shotDistanceRange(20, camera)
+    expect(r.max).toBeCloseTo(393, 0)
+    expect(subjectRows(20, r.max, camera)).toBeCloseTo(MIN_SUBJECT_ROWS, 0)
+    expect(r.ideal).toBeLessThanOrEqual(r.max)
+  })
+
+  it('returns an empty range when the camera cannot resolve the subject at all', () => {
+    // 5 m statue, 12 MP phone-sized wide lens: too small even at the closest spot.
+    const r = shotDistanceRange(5, { sensorWidthMm: 9.8, sensorHeightMm: 7.3, focalLengthMm: 4, megapixels: 12 })
+    expect(r.min).toBeGreaterThan(r.max)
   })
 
   it('keeps distances inside the search radius', () => {

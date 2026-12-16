@@ -203,7 +203,7 @@ function shotHtml(vp: Viewpoint): string {
     .filter(Boolean)
     .map((t) => `<div>${t}</div>`)
     .join('')
-  return `<div class="vf-popup__elevation">Face ${compassName(s.bearingDeg)} (${Math.round(s.bearingDeg)}°) toward ${escapeHtml(s.subjectName)} · ${Math.round(s.visibleFraction * 100)}% in view</div><div class="vf-popup__note">${light}</div>`
+  return `<div class="vf-popup__elevation">Face ${compassName(s.bearingDeg)} (${Math.round(s.bearingDeg)}°) toward ${escapeHtml(s.subjectName)} · ${Math.round(s.visibleFraction * 100)}% in view, about ${s.subjectPixels.toLocaleString()} px tall</div><div class="vf-popup__note">${light}</div>`
 }
 
 function buildPopupHtml(vp: Viewpoint, saved: boolean): string {
